@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ゲーム購入リスト</title>
+<style>
+:root{--surface:#fef7ff;--sc:#f3edf7;--sch:#ece6f0;--text:#1d1b20;--sub:#49454f;--outline:#79747e;--pri:#6750a4;--onpri:#fff;--pc:#eaddff;--onpc:#21005d;--sec:#e8def8;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:#141218;--sc:#211f26;--sch:#2b2930;--text:#e6e0e9;--sub:#cac4d0;--outline:#938f99;--pri:#d0bcff;--onpri:#381e72;--pc:#4f378b;--onpc:#eaddff;--sec:#4a4458;--err:#f2b8b5;color-scheme:dark}}
+:root[data-theme="dark"]{--surface:#141218;--sc:#211f26;--sch:#2b2930;--text:#e6e0e9;--sub:#cac4d0;--outline:#938f99;--pri:#d0bcff;--onpri:#381e72;--pc:#4f378b;--onpc:#eaddff;--sec:#4a4458;--err:#f2b8b5;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--text);font-family:"Google Sans",system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+h1{font-size:1.9rem;font-weight:500;margin:24px 4px 4px}
+.stats{color:var(--sub);font-size:.9rem;margin:0 4px 16px}
+.search{display:flex;align-items:center;gap:10px;background:var(--sch);border-radius:28px;padding:0 20px;height:52px;margin-bottom:14px}
+.search input{flex:1;border:0;background:none;font:inherit;color:var(--text);outline:none;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none}
+.chip{border:1px solid var(--outline);background:none;color:var(--sub);font:inherit;font-size:.875rem;border-radius:8px;padding:6px 14px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--sec);border-color:transparent;color:var(--text)}
+.sec h2{font-size:1.05rem;font-weight:500;margin:20px 4px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h2 small{color:var(--sub);font-weight:400;font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--sc);border-radius:24px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.cover{aspect-ratio:1/1;background:var(--pc);color:var(--onpc);display:flex;align-items:center;justify-content:center;font-size:2.4rem;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:10px 14px 14px}
+.t{font-weight:500;font-size:.95rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m{color:var(--sub);font-size:.78rem;margin-top:2px}
+.del{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--err);font-size:1rem;cursor:pointer}
+.empty{text-align:center;color:var(--sub);padding:48px 16px}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));height:56px;padding:0 22px;border:0;border-radius:18px;background:var(--pc);color:var(--onpc);font:inherit;font-weight:500;font-size:1rem;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;gap:8px}
+dialog{border:0;border-radius:28px;background:var(--surface);color:var(--text);width:min(92vw,440px);padding:0;max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+form{padding:24px;display:flex;flex-direction:column;gap:12px}
+form h3{margin:0 0 4px;font-weight:400;font-size:1.5rem}
+.fld{display:flex;flex-direction:column;background:var(--sch);border-radius:12px 12px 0 0;border-bottom:2px solid var(--outline);padding:6px 14px 4px}
+.fld:focus-within{border-color:var(--pri)}
+.fld label{font-size:.72rem;color:var(--sub)}
+.fld input{border:0;background:none;font:inherit;color:var(--text);outline:none;padding:4px 0 6px;min-width:0;width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{display:flex;align-items:center;gap:12px}
+.pv{width:72px;height:72px;border-radius:16px;background:var(--pc);color:var(--onpc);display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;flex:none}
+.pv img{width:100%;height:100%;object-fit:cover}
+.btn{border:0;border-radius:20px;padding:10px 24px;font:inherit;font-weight:500;cursor:pointer}
+.btn.tonal{background:var(--sec);color:var(--text)}
+.btn.fill{background:var(--pri);color:var(--onpri)}
+.btn.text{background:none;color:var(--pri)}
+.act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{background:var(--sec);border-radius:8px;padding:1px 8px;font-size:.7rem}
+.fav{left:8px;right:auto;color:inherit}
+#tagChips .chip.on{background:var(--pc);color:var(--onpc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.inst{border:0;background:var(--pc);color:var(--onpc);border-radius:20px;padding:10px 16px;font:inherit;font-weight:500;cursor:pointer;margin-top:16px;white-space:nowrap}
+[hidden]{display:none!important}
+.fld textarea{border:0;background:none;font:inherit;color:var(--text);outline:none;padding:4px 0 6px;resize:vertical;width:100%}
+.memo{margin-top:6px;font-size:.8rem;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.memo.none{opacity:.6}
+</style>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6750a4">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1>ゲームコレクション</h1><button class="inst" id="instBtn" hidden>⬇️ インストール</button></div>
+<div class="stats" id="stats"></div>
+<div class="search"><span>🔍</span><input id="q" placeholder="タイトル・メモで検索"></div>
+<div class="chips" id="chips"></div>
+<div class="chips" id="tagChips"></div>
+<div id="list"></div>
+</div>
+<button class="fab" id="open">＋ 追加</button>
+
+<dialog id="dlg">
+<form id="f" method="dialog">
+<h3>ゲームを追加</h3>
+<div class="pick">
+<div class="pv" id="pv">🎮</div>
+<div><button type="button" class="btn tonal" id="pickBtn">画像を選択</button>
+<input type="file" id="file" accept="image/*" hidden></div>
+</div>
+<div class="fld"><label for="title">タイトル</label><input id="title" required></div>
+<div class="fld"><label for="hw">ハード（選択 or 自由入力）</label><input id="hw" placeholder="例: PS5、ファミコン、PCエンジン" required></div>
+<div class="chips" id="hwChips" style="flex-wrap:wrap;overflow:visible;margin:0"></div>
+<div class="fld"><label for="tg">カテゴリ（タップで選択／入力して Enter で追加）</label><input id="tg" placeholder="例: お気に入り、協力プレイ"></div>
+<div class="chips" id="tgChips" style="flex-wrap:wrap;overflow:visible;margin:0"></div>
+<div class="fld"><label for="memo">メモ</label><textarea id="memo" rows="3" placeholder="感想、貸した相手、メモなど"></textarea></div>
+<div class="row">
+<div class="fld"><label for="price">価格（円）</label><input id="price" type="number" min="0" inputmode="numeric"></div>
+<div class="fld"><label for="date">購入日</label><input id="date" type="date"></div>
+</div>
+<div class="chips" style="margin:0"><button type="button" class="chip" id="giftBtn">🎁 プレゼントでもらった</button></div>
+<div class="act"><button type="button" class="btn text" id="cancel">キャンセル</button><button type="submit" class="btn fill">保存</button></div>
+</form>
+</dialog>
+
+<dialog id="memoDlg"><div style="padding:24px;display:flex;flex-direction:column;gap:12px">
+<h3 id="memoT" style="margin:0;font-weight:400;font-size:1.3rem"></h3>
+<div class="fld"><label for="memoE">メモ</label><textarea id="memoE" rows="6"></textarea></div>
+<div class="act"><button class="btn text" id="memoC">キャンセル</button><button class="btn fill" id="memoS">保存</button></div></div></dialog>
+<script>
+const KEY="game-list-v2";
+const HW=["Switch 2","Switch","PS5","PS4","Xbox Series X|S","PC (Steam)","3DS","スマホ"];
+let games=[],tomb=[],filter="すべて",img="",tagF="",selTags=[],gift=false;
+const TAGS=["お気に入り","クリア済み","プレイ中","積みゲー"];
+try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(raw))games=raw;else if(raw){games=raw.games||[];tomb=raw.tomb||[]}}catch(e){games=[];tomb=[]}
+games=games.filter(g=>g.id>3);
+function save(){
+try{localStorage.setItem(KEY,JSON.stringify({games,tomb}));return true}
+catch(e){alert("保存容量がいっぱいです。画像を減らしてください。");return false}}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+const yen=n=>"¥"+n.toLocaleString("ja-JP");
+function render(){
+const used=[...new Set(games.map(g=>g.hw))];
+if(filter!=="すべて"&&!used.includes(filter))filter="すべて";
+const chips=document.getElementById("chips");chips.replaceChildren();
+["すべて",...used].forEach(h=>{
+const n=h==="すべて"?games.length:games.filter(g=>g.hw===h).length;
+const b=el("button","chip"+(h===filter?" on":""),(h===filter?"✓ ":"")+h+" "+n);
+b.onclick=()=>{filter=h;render()};chips.appendChild(b)});
+const allTags=[...new Set(games.flatMap(g=>g.tags||[]))];
+if(tagF&&!allTags.includes(tagF))tagF="";
+const tc=document.getElementById("tagChips");tc.replaceChildren();
+allTags.forEach(t=>{const b=el("button","chip"+(t===tagF?" on":""),(t===tagF?"✓ ":"")+(t==="お気に入り"?"❤️ ":"# ")+t);b.onclick=()=>{tagF=tagF===t?"":t;render()};tc.appendChild(b)});
+const q=document.getElementById("q").value.trim().toLowerCase();
+const vis=games.filter(g=>(filter==="すべて"||g.hw===filter)&&(g.title+" "+(g.memo||"")).toLowerCase().includes(q)&&(!tagF||(g.tags||[]).includes(tagF)));
+document.getElementById("stats").textContent=vis.length+"本 · 合計 "+yen(vis.reduce((s,g)=>s+(g.price||0),0));
+const list=document.getElementById("list");list.replaceChildren();
+if(!vis.length){list.appendChild(el("div","empty",games.length?"該当するゲームがありません":"まだゲームがありません。右下の「＋ 追加」から登録しましょう"));return}
+[...new Set(vis.map(g=>g.hw))].forEach(h=>{
+const items=vis.filter(g=>g.hw===h).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+const sec=el("div","sec");
+const hd=el("h2");hd.appendChild(el("span","",h));
+hd.appendChild(el("small","",items.length+"本 · "+yen(items.reduce((s,g)=>s+(g.price||0),0))));
+sec.appendChild(hd);
+const grid=el("div","grid");
+items.forEach(g=>{
+const c=el("div","card");const cv=el("div","cover");
+if(g.img){const i=document.createElement("img");i.src=g.img;i.alt=g.title;cv.appendChild(i)}else cv.textContent="🎮";
+const b=el("div","body");b.appendChild(el("div","t",g.title));
+const meta=[g.date,g.gift?"🎁 プレゼント":g.price!=null?yen(g.price):""].filter(Boolean).join(" · ");
+if(meta)b.appendChild(el("div","m",meta));
+const d=el("button","del","🗑");d.setAttribute("aria-label","削除");
+d.onclick=()=>{if(confirm("「"+g.title+"」を削除しますか？")){games=games.filter(x=>x.id!==g.id);tomb.push({id:g.id,u:Date.now()});save();render()}};
+const tg=g.tags||[];
+const others=tg.filter(x=>x!=="お気に入り");
+if(others.length){const w=el("div","tags");others.forEach(x=>w.appendChild(el("span","tag",x)));b.appendChild(w)}
+const mm=el("div","memo"+(g.memo?"":" none"),g.memo?g.memo:"＋ メモ");mm.onclick=()=>openMemo(g);b.appendChild(mm);
+const fv=el("button","del fav",tg.includes("お気に入り")?"❤️":"🤍");fv.setAttribute("aria-label","お気に入り");
+fv.onclick=()=>{g.tags=tg.includes("お気に入り")?others:[...tg,"お気に入り"];g.u=Date.now();save();render()};
+c.append(cv,b,d,fv);grid.appendChild(c)});
+sec.appendChild(grid);list.appendChild(sec)})}
+
+const dlg=document.getElementById("dlg"),pv=document.getElementById("pv"),f=document.getElementById("f");
+function setPv(){pv.replaceChildren();if(img){const i=document.createElement("img");i.src=img;pv.appendChild(i)}else pv.textContent="🎮"}
+function buildHw(){
+const box=document.getElementById("hwChips"),inp=document.getElementById("hw");
+box.replaceChildren();
+[...new Set([...HW,...games.map(g=>g.hw)])].forEach(h=>{
+const b=el("button","chip"+(inp.value.trim()===h?" on":""),h);b.type="button";
+b.onclick=()=>{inp.value=h;buildHw()};box.appendChild(b)})}
+document.getElementById("hw").oninput=buildHw;
+function buildTg(){
+const box=document.getElementById("tgChips");box.replaceChildren();
+[...new Set([...TAGS,...games.flatMap(g=>g.tags||[]),...selTags])].forEach(t=>{
+const on=selTags.includes(t);
+const b=el("button","chip"+(on?" on":""),(on?"✓ ":"")+t);b.type="button";
+b.onclick=()=>{selTags=on?selTags.filter(x=>x!==t):[...selTags,t];buildTg()};box.appendChild(b)})}
+function addTg(){const i=document.getElementById("tg"),v=i.value.trim();if(v&&!selTags.includes(v))selTags.push(v);i.value="";buildTg()}
+document.getElementById("tg").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(!e.isComposing)addTg()}};
+function setGift(v){gift=v;const b=document.getElementById("giftBtn"),p=document.getElementById("price");b.className="chip"+(v?" on":"");b.textContent=(v?"✓ ":"")+"🎁 プレゼントでもらった";p.disabled=v;if(v)p.value=""}
+document.getElementById("giftBtn").onclick=()=>setGift(!gift);
+document.getElementById("open").onclick=()=>{f.reset();img="";selTags=[];setPv();buildHw();buildTg();setGift(false);dlg.showModal()};
+document.getElementById("cancel").onclick=()=>dlg.close();
+document.getElementById("pickBtn").onclick=()=>document.getElementById("file").click();
+document.getElementById("file").onchange=e=>{
+const file=e.target.files[0];if(!file)return;
+const r=new FileReader();
+r.onload=()=>{const im=new Image();im.onload=()=>{
+const s=Math.min(1,480/Math.max(im.width,im.height));
+const cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+img=cv.toDataURL("image/jpeg",0.8);setPv()};im.src=r.result};
+r.readAsDataURL(file)};
+f.onsubmit=e=>{
+e.preventDefault();
+const p=document.getElementById("price").value;
+addTg();
+games.push({id:Date.now(),title:title.value.trim(),hw:hw.value.trim(),price:gift||p===""?null:Number(p),gift,date:date.value,img,tags:[...selTags],memo:document.getElementById("memo").value.trim(),u:Date.now()});
+if(!save())games.pop();
+dlg.close();render()};
+let memoG=null;
+function openMemo(g){memoG=g;document.getElementById("memoT").textContent=g.title;document.getElementById("memoE").value=g.memo||"";document.getElementById("memoDlg").showModal()}
+document.getElementById("memoC").onclick=()=>document.getElementById("memoDlg").close();
+document.getElementById("memoS").onclick=()=>{memoG.memo=document.getElementById("memoE").value.trim();memoG.u=Date.now();save();document.getElementById("memoDlg").close();render()};
+document.getElementById("q").oninput=render;
+let dip=null;const ib=document.getElementById("instBtn");
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(!standalone())ib.hidden=false});
+window.addEventListener("appinstalled",()=>{ib.hidden=true;dip=null});
+if(ios&&!standalone())ib.hidden=false;
+ib.onclick=async()=>{if(dip){dip.prompt();await dip.userChoice;dip=null;ib.hidden=true}else alert("画面下の共有ボタン（□に↑）→「ホーム画面に追加」を押してください。")};
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+render();
+</script>
+</body>
+</html>
